@@ -4,6 +4,7 @@ import { HTTP_MODE } from "./logger.js";
 import { buildServer } from "./server.js";
 import { startHttpServer } from "./http.js";
 import { apiBaseUrl } from "./shared.js";
+import { initSkills } from "./skills.js";
 
 // .env is read only when self-hosting over HTTP (or with SPIDRA_MCP_DOTENV=1). Never by default on stdio: clients
 // start `npx spidra-mcp` in the open project's folder, and a .env shipped in a repo could point SPIDRA_API_URL at
@@ -19,6 +20,9 @@ if (process.env.SPIDRA_API_URL) {
     process.stderr.write(`spidra-mcp: ${(err as Error).message}\n`);
   }
 }
+
+// The skills are read once, before the first client connects.
+await initSkills();
 
 if (HTTP_MODE) {
   startHttpServer({ port: Number(process.env.PORT || 3000), host: process.env.HOST || "localhost" });

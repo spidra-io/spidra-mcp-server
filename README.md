@@ -427,6 +427,17 @@ The server also offers ready-made prompts, which appear in your client's prompt 
 | `use_template` | Finds and runs the ready-made template for a common job | `task` |
 | `watch_page` | Alerts when a page changes | `url`, optional `what`, `schedule` |
 
+## Skills
+
+The server also serves two Agent Skills over MCP (the `io.modelcontextprotocol/skills` extension): how-to guides your assistant loads only when a task calls for one, so they cost nothing until then.
+
+| Skill | What it covers |
+| --- | --- |
+| `web-data` | Doing common web data jobs well with these tools: lead lists, prices, research with sources, every item of a kind from a site, documents, watching pages, and how to present the results |
+| `build-with-spidra` | Writing your own code against Spidra: which SDK method for which job, the key from the environment, long jobs, errors and the REST API |
+
+They update with the server, so there's nothing to install. Clients that support the extension (Claude and Claude Code, in beta) pick them up automatically; older clients can still read them as resources (`skill://web-data/SKILL.md`). The same skills ship in the Claude Code plugin in `plugin/skills`.
+
 ## Credits and how this server protects them
 
 Pages cost 1 credit each, plus AI credits when extraction runs, plus 5 credits per CAPTCHA solved. Search costs 1 credit per 10 results per source. Templates, presets and monitor checks cost what the job behind them costs. Failed pages and failed jobs cost nothing. Agent loops can burn credits quickly, so this server is built to prevent that:
@@ -461,6 +472,13 @@ Errors come back as readable messages, not stack traces, and each one carries gu
 ```
 
 Transient network failures and 5xx responses are retried automatically with backoff before you ever see an error, courtesy of the underlying [Spidra Node SDK](https://www.npmjs.com/package/spidra).
+
+## What changed in 0.9.1
+
+- **Skills.** The server serves the `web-data` and `build-with-spidra` skills over MCP (see Skills).
+- **Template cookies.** `spidra_run_template` takes `cookies`, for templates that read pages you're signed in to. Never stored.
+- **Quicker scrapes.** `spidra_scrape` asks the API to wait, so most pages come back in one call (spidra 0.10.0).
+- **Shows up as MCP.** Each call tells the API it came from this server and which assistant made it, so your Spidra dashboard shows the source of every job.
 
 ## What changed in 0.9.0
 

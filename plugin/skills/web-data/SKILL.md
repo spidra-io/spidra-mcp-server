@@ -1,6 +1,6 @@
 ---
 name: web-data
-description: How to do common web data jobs well with Spidra and present the results: lead lists, prices and product data, research with sources, every item of a kind from a site, documents to Markdown, watching a page for changes, and writing code that calls the Spidra API or SDKs. Use it whenever the user wants data from the web through Spidra, or asks for a script, app or integration that uses Spidra.
+description: "How to do common web data jobs well with Spidra and present the results: lead lists, prices and product data, research with sources, every item of a kind from a site, documents to Markdown and watching a page for changes. Use it whenever the user wants data from the web through Spidra's tools."
 ---
 
 # Web data jobs with Spidra
@@ -57,39 +57,4 @@ For a job the user will repeat by hand, save it with `spidra_save_preset` and ru
 
 ## Code that uses Spidra
 
-When the user wants Spidra in their own code, write it against the SDKs, which wait for jobs and retry for you. The key always comes from an environment variable, never a string in the code.
-
-Node (`npm install spidra`):
-
-```typescript
-import { SpidraClient } from "spidra";
-
-const spidra = new SpidraClient({ apiKey: process.env.SPIDRA_API_KEY });
-
-const result = await spidra.scrape({
-  urls: [{ url: "https://example.com/product" }],
-  prompt: "The product's name and price",
-  output: "json",
-});
-console.log(result.content);
-```
-
-Python (`pip install spidra`):
-
-```python
-import os
-from spidra import Spidra
-
-spidra = Spidra(api_key=os.environ["SPIDRA_API_KEY"])
-
-result = spidra.scrape(
-    "https://example.com/product",
-    prompt="The product's name and price",
-    output="json",
-)
-print(result.content)
-```
-
-In async Python code (FastAPI, asyncio, notebooks), use `AsyncSpidra` and `await` the same methods. Without an SDK, the REST API is at `https://api.spidra.io/api` with the key in the `Authorization: Bearer` header; long jobs answer `202` with an id to poll.
-
-For any other method or parameter, read https://docs.spidra.io/llms.txt and the page it points to, then write the code. Don't guess parameter names. Keys come from the API keys page of the dashboard at https://app.spidra.io.
+When the user wants Spidra in their own code (a script, app or integration), use the build-with-spidra skill.

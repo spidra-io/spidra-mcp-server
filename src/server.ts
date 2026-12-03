@@ -15,6 +15,7 @@ import { registerAccountTools } from "./tools/account.js";
 import { registerPrompts } from "./prompts.js";
 import { compactJsonSchema, fitToSchema } from "./outputs.js";
 import { appKey } from "./clientApp.js";
+import { attachSkills } from "./skills.js";
 
 const require = createRequire(import.meta.url);
 export const VERSION = (require("../package.json") as { version: string }).version;
@@ -163,8 +164,14 @@ export function buildServer(session: SessionData): McpServer {
   registerJobTools(adapter);
   registerAccountTools(adapter);
   registerPrompts(mcp);
-  // The tool and prompt lists never change while connected, so don't invite clients to subscribe (the SDK turns
+  attachSkills(mcp);
+  // The tool, prompt and resource lists never change while connected, so don't invite clients to subscribe (the SDK turns
   // listChanged on when the first tool or prompt is registered).
-  mcp.server.registerCapabilities({ tools: { listChanged: false }, prompts: { listChanged: false } });
+  mcp.server.registerCapabilities({
+    tools: { listChanged: false },
+    prompts: { listChanged: false },
+    // only the skills' SKILL.md files, which change with a release, not while connected
+    resources: { listChanged: false },
+  });
   return mcp;
 }
