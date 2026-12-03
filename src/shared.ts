@@ -21,6 +21,10 @@ export { HTTP_MODE, logger } from "./logger.js";
 /** Who is calling: the Spidra API key for this request (from the header, OAuth, or SPIDRA_API_KEY on stdio). */
 export interface SessionData {
   spidraApiKey?: string;
+  /** The AI app as far as the transport can tell (the platform's IP range or the User-Agent); see clientApp.ts. */
+  app?: string;
+  /** Sent to the API as X-Spidra-Client, e.g. "spidra-mcp/0.9.1 (cursor)", so jobs show up as MCP in the dashboard. */
+  client?: string;
 }
 
 export interface ToolLog {
@@ -102,7 +106,17 @@ export function getClient(session?: SessionData): SpidraClient {
     );
   }
   const baseUrl = apiBaseUrl();
-  return new SpidraClient({ apiKey, ...(baseUrl ? { baseUrl } : {}) });
+  const client = session?.client;
+  return new SpidraClient({ apiKey, ...(baseUrl ? { baseUrl } : {}), ...(client ? { fetch: withClientHeader(client) } : {}) });
+}
+
+/** fetch that adds X-Spidra-Client to every API call. */
+function withClientHeader(client: string): typeof fetch {
+  return (input, init) => {
+    const headers = new Headers(init?.headers);
+    headers.set("X-Spidra-Client", client);
+    return globalThis.fetch(input, { ...init, headers });
+  };
 }
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
@@ -221,7 +235,7 @@ function toToolError(err: unknown): Error {
     }
     if (/credit/i.test(err.message)) {
       return new Error(
-        `Out of credits: ${err.message} Do not retry. The user can top up or upgrade at https://app.spidra.io/dashboard/billing. spidra_account shows the balance.`
+        `Out of credits. Do not retry. The user can buy a credit pack (no subscription needed) or upgrade at https://app.spidra.io/dashboard/billing. spidra_account shows the balance.`
       );
     }
     return new Error(`Not allowed (403): ${err.message} Do not retry.`);

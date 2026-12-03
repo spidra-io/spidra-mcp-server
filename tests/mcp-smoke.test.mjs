@@ -30,7 +30,7 @@ const fakeApi = createServer((req, res) => {
     if (req.method === "POST" && req.url === "/api/scrape") {
       const submitted = JSON.parse(body);
       if (submitted.urls?.[0]?.url === "https://no-credits.example.com") {
-        return send(403, { status: "error", message: "You have exceeded your monthly credit limit." });
+        return send(403, { status: "error", message: "You're out of credits. Buy more credits (no subscription needed) or upgrade your plan at https://app.spidra.io/dashboard/billing." });
       }
       if (submitted.urls?.[0]?.url === "https://thin-then-good.example.com") {
         // Simulates the auto fast-mode fallback: the first (fast, no proxy)
@@ -392,6 +392,8 @@ test("spidra_scrape runs once in fast mode by default and returns the content", 
   assert.match(result.content[0].text, /Fake headline/);
   const submit = recorded.find((r) => r.method === "POST" && r.url === "/api/scrape");
   assert.equal(submit.headers.authorization, "Bearer spd_test_key");
+  // so the dashboard can show the job came from MCP, and from which app (the client's own name)
+  assert.match(submit.headers["x-spidra-client"], /^spidra-mcp\/\d+\.\d+\.\d+ \(smoke-test\)$/);
   const submitted = JSON.parse(submit.body);
   assert.equal(submitted.scrapeMode, "fast");
   assert.equal(submitted.useProxy, false);
@@ -487,6 +489,12 @@ test("spidra_run_template trims rows to the template's columns and pages them", 
   assert.match(out.next, /"offset": 2/);
   const submit = recorded.filter((r) => r.url === "/api/templates/google-maps-leads/runs").pop();
   assert.equal(JSON.parse(submit.body).wait, true);
+});
+
+test("spidra_run_template passes the user's cookies next to the inputs", async () => {
+  await client.callTool("spidra_run_template", { slug: "google-maps-leads", inputs: { query: "dentist" }, cookies: "sid=abc" });
+  const submit = recorded.filter((r) => r.url === "/api/templates/google-maps-leads/runs").pop();
+  assert.equal(JSON.parse(submit.body).cookies, "sid=abc");
 });
 
 test("spidra_run_template with detail full returns every field", async () => {

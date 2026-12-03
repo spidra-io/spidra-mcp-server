@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { SpidraClient, TemplateDetail, TemplateRun } from "spidra";
-import { getClient, reply, run, type Server } from "../shared.js";
+import { cookiesParam, getClient, reply, run, type Server } from "../shared.js";
 import { findTemplatesOutput, getTemplateOutput, runTemplateOutput } from "../outputs.js";
 
 // Template definitions change rarely; cache columns per slug and version so row trimming costs one lookup.
@@ -167,6 +167,7 @@ Run a template and get its rows. Most runs finish in this call (it waits up to a
     parameters: z.object({
       slug: z.string().describe('The template\'s slug, e.g. "google-maps-leads"'),
       inputs: z.record(z.string(), z.unknown()).describe("The template's inputs by key"),
+      cookies: cookiesParam,
       estimate: z.boolean().optional().describe("Return the cost without running"),
       ...rowParams,
     }),
@@ -175,7 +176,7 @@ Run a template and get its rows. Most runs finish in this call (it waits up to a
       return run(async () => {
         if (args.estimate) return reply(await client.estimateTemplate(args.slug, { inputs: args.inputs }));
         log.info("Running template", { slug: args.slug });
-        const started = await client.startTemplateRun(args.slug, { inputs: args.inputs, wait: true });
+        const started = await client.startTemplateRun(args.slug, { inputs: args.inputs, ...(args.cookies ? { cookies: args.cookies } : {}), wait: true });
         if (started.status === "running") {
           return reply({
             runId: started.runId,

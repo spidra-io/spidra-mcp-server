@@ -14,6 +14,7 @@ import { registerJobTools } from "./tools/jobs.js";
 import { registerAccountTools } from "./tools/account.js";
 import { registerPrompts } from "./prompts.js";
 import { compactJsonSchema, fitToSchema } from "./outputs.js";
+import { appKey } from "./clientApp.js";
 
 const require = createRequire(import.meta.url);
 export const VERSION = (require("../package.json") as { version: string }).version;
@@ -122,10 +123,13 @@ export function buildServer(session: SessionData): McpServer {
         async (args: unknown, ctx?: RequestContext) => {
           const started = Date.now();
           const stopProgress = startProgress(ctx);
+          // The AI app's own name when the client sent one, else what the transport could tell.
+          const app = appKey(mcp.server.getClientVersion()?.name) ?? session.app;
+          const client = `spidra-mcp/${VERSION}${app ? ` (${app})` : ""}`;
           let result: ToolResult;
           try {
             result = await tool.execute(args as never, {
-              session,
+              session: { ...session, client },
               signal: ctx?.mcpReq?.signal,
               log: { info: (message, data) => logger.debug(`${tool.name}: ${message}`, data ?? "") },
             });

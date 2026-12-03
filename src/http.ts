@@ -14,6 +14,7 @@ import { buildServer, VERSION } from "./server.js";
 import { OAuthProvider, oauthConfigFromEnv } from "./oauth.js";
 import { logger } from "./logger.js";
 import { platformOf, startEgressRefresh, type Platform } from "./egress.js";
+import { appFromPlatform, appFromUserAgent } from "./clientApp.js";
 
 // A parse request can carry a 10 MB file as base64 (about 14 MB of JSON). The SDK's default is 4 MB. Without
 // credentials there's no reason for a big body, so those get 1 MB.
@@ -195,7 +196,10 @@ export function startHttpServer({ port, host }: HttpServerOptions) {
   }
 
   const handler = createMcpHandler(
-    ({ authInfo }) => buildServer({ spidraApiKey: (authInfo?.extra as { spidraApiKey?: string } | undefined)?.spidraApiKey }),
+    ({ authInfo }) => {
+      const extra = authInfo?.extra as { spidraApiKey?: string; app?: string } | undefined;
+      return buildServer({ spidraApiKey: extra?.spidraApiKey, app: extra?.app });
+    },
     {
       maxRequestBodySize: MAX_BODY_BYTES,
       // Stream every response and send a keepalive comment every 15 s. A tool can wait minutes for a batch or a
@@ -283,7 +287,7 @@ export function startHttpServer({ port, host }: HttpServerOptions) {
         token: "redacted",
         clientId: caller.clientId,
         scopes: [],
-        extra: { spidraApiKey: caller.apiKey },
+        extra: { spidraApiKey: caller.apiKey, app: appFromPlatform(from.platform) ?? appFromUserAgent(req.headers["user-agent"]) },
       };
       (req as IncomingMessage & { auth?: AuthInfo }).auth = authInfo;
     }

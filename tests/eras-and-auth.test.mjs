@@ -26,6 +26,7 @@ const UPSTREAM_SECRET = "upstream-secret-for-tests";
 // ---------------------------------------------------------------------------
 
 const seenAuth = [];
+const seenClients = []; // X-Spidra-Client on each API call, so jobs show as MCP (and which app) in the dashboard
 let oauthDown = 0; // when set, /api/oauth/* answers with this status (a backend blip)
 const upstreamCodes = new Map();
 const upstreamRefresh = new Map();
@@ -85,6 +86,7 @@ const backend = createServer((req, res) => {
       return send(200, token?.startsWith("up-at-") ? { active: true, apiKey: token } : { active: false });
     }
     seenAuth.push(req.headers.authorization);
+    seenClients.push(req.headers["x-spidra-client"]);
     if (url.pathname === "/api/map") {
       return send(200, { status: "success", links: [{ url: "https://example.com/pricing", title: "Pricing" }], total: 1, scanned: 3, creditsUsed: 1 });
     }
@@ -246,6 +248,8 @@ test("http: both eras work with an API key", async t => {
     await client.connect(new ModernHttp(new URL(`${keyServer.base}/mcp`), { requestInit: { headers } }));
     assert.equal(client.getProtocolEra(), "modern");
     await exercise(client);
+    // the 2026-07-28 era names the client on every request, so the API hears which app it is
+    assert.match(seenClients.at(-1), /^spidra-mcp\/\d+\.\d+\.\d+ \(modern\)$/);
     await client.close();
   });
 
@@ -253,6 +257,8 @@ test("http: both eras work with an API key", async t => {
     const client = new LegacyClient({ name: "legacy", version: "1" });
     await client.connect(new LegacyHttp(new URL(`${keyServer.base}/mcp`), { requestInit: { headers: { "X-Spidra-Api-Key": "spd_http_key" } } }));
     await exercise(client);
+    // a stateless 2025-era call has no client name (that came with initialize, a separate request): still MCP
+    assert.match(seenClients.at(-1), /^spidra-mcp\/\d+\.\d+\.\d+$/);
     await client.close();
   });
 
