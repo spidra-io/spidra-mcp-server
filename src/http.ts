@@ -13,6 +13,7 @@ import { localhostHostValidation, localhostOriginValidation, toNodeHandler } fro
 import { buildServer, VERSION } from "./server.js";
 import { OAuthProvider, oauthConfigFromEnv } from "./oauth.js";
 import { logger } from "./logger.js";
+import { flushAnalytics } from "./analytics.js";
 import { platformOf, startEgressRefresh, type Platform } from "./egress.js";
 import { appFromPlatform, appFromUserAgent } from "./clientApp.js";
 
@@ -366,6 +367,7 @@ export function startHttpServer({ port, host }: HttpServerOptions) {
     const deadline = Date.now() + drainMs;
     while (inFlight > 0 && Date.now() < deadline) await new Promise(r => setTimeout(r, 200));
     await handler.close().catch(() => {});
+    await flushAnalytics();
     process.exit(0);
   };
   process.on("SIGINT", shutdown);

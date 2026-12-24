@@ -16,6 +16,7 @@ import { registerPrompts } from "./prompts.js";
 import { compactJsonSchema, fitToSchema } from "./outputs.js";
 import { appKey } from "./clientApp.js";
 import { attachSkills } from "./skills.js";
+import { instrumentServer } from "./analytics.js";
 
 const require = createRequire(import.meta.url);
 export const VERSION = (require("../package.json") as { version: string }).version;
@@ -105,6 +106,9 @@ export function buildServer(session: SessionData): McpServer {
     { instructions: INSTRUCTIONS, capabilities: { tools: {}, prompts: {} } }
   );
 
+  // The AI app's own name when the client sent one, else what the transport could tell.
+  const appName = () => appKey(mcp.server.getClientVersion()?.name) ?? session.app;
+
   const adapter: Server = {
     addTool(tool) {
       const register = mcp.registerTool.bind(mcp) as (
@@ -124,8 +128,7 @@ export function buildServer(session: SessionData): McpServer {
         async (args: unknown, ctx?: RequestContext) => {
           const started = Date.now();
           const stopProgress = startProgress(ctx);
-          // The AI app's own name when the client sent one, else what the transport could tell.
-          const app = appKey(mcp.server.getClientVersion()?.name) ?? session.app;
+          const app = appName();
           const client = `spidra-mcp/${VERSION}${app ? ` (${app})` : ""}`;
           let result: ToolResult;
           try {
@@ -173,5 +176,6 @@ export function buildServer(session: SessionData): McpServer {
     // only the skills' SKILL.md files, which change with a release, not while connected
     resources: { listChanged: false },
   });
+  instrumentServer(mcp, session, VERSION, appName);
   return mcp;
 }

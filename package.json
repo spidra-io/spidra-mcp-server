@@ -38,7 +38,9 @@
   "dependencies": {
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/server": "2.4.0",
+    "@posthog/mcp": "^1.16.3",
     "dotenv": "^17.2.2",
+    "posthog-node": "^6.13.5",
     "spidra": "^0.10.0",
     "zod": "^4.6.7"
   },

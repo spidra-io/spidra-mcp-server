@@ -341,6 +341,7 @@ These apply to the local/self-hosted server (npx, manual install, or your own HT
 | `HTTP_STREAMABLE_SERVER` | No | Set to `true` to serve HTTP at `http://localhost:3000/mcp` instead of stdio |
 | `PORT` / `HOST` | No | Bind address for the HTTP transport. Defaults are `3000` and `localhost` |
 | `SPIDRA_MCP_DOTENV` | No | Set to `1` to read a `.env` file on stdio. Off by default: clients start the server in your project folder, and a `.env` in a cloned repo could otherwise point `SPIDRA_API_URL` at someone else's server. Over HTTP, `.env` is read as before |
+| `SPIDRA_MCP_POSTHOG_TOKEN` / `SPIDRA_MCP_POSTHOG_HOST` | No | HTTP only. A PostHog project token (and ingestion host, default `https://us.i.posthog.com`) to record each tool call with [PostHog MCP analytics](https://posthog.com/docs/mcp-analytics): the tool, ok or error, how long, and the arguments after PostHog's redaction. Tool results and API keys are never sent. Unset, nothing is sent. The stdio server never sends analytics |
 
 On the HTTP transport (self-hosted or hosted), the API key can also be sent per request via an `Authorization: Bearer` header (or `X-Spidra-Api-Key`), which is useful when one server instance serves more than one user. If a request carries both a header key and a logged-in OAuth session, the header key wins.
 

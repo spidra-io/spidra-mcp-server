@@ -5,6 +5,7 @@ import { buildServer } from "./server.js";
 import { startHttpServer } from "./http.js";
 import { apiBaseUrl } from "./shared.js";
 import { initSkills } from "./skills.js";
+import { initAnalytics } from "./analytics.js";
 
 // .env is read only when self-hosting over HTTP (or with SPIDRA_MCP_DOTENV=1). Never by default on stdio: clients
 // start `npx spidra-mcp` in the open project's folder, and a .env shipped in a repo could point SPIDRA_API_URL at
@@ -25,6 +26,7 @@ if (process.env.SPIDRA_API_URL) {
 await initSkills();
 
 if (HTTP_MODE) {
+  await initAnalytics();
   startHttpServer({ port: Number(process.env.PORT || 3000), host: process.env.HOST || "localhost" });
 } else {
   // npx spidra-mcp: one connection, either protocol era, keyed by SPIDRA_API_KEY.
