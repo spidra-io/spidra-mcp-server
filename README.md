@@ -474,6 +474,10 @@ Errors come back as readable messages, not stack traces, and each one carries gu
 
 Transient network failures and 5xx responses are retried automatically with backoff before you ever see an error, courtesy of the underlying [Spidra Node SDK](https://www.npmjs.com/package/spidra).
 
+## What changed in 0.9.2
+
+- **Tool-call analytics over HTTP.** Set `SPIDRA_MCP_POSTHOG_TOKEN` and each tool call is recorded in PostHog MCP analytics: the tool, ok or error, how long, and the arguments after redaction. Tool results and API keys are never sent. Off unless the token is set, and the stdio server never sends anything. Tool names, arguments and results are unchanged.
+
 ## What changed in 0.9.1
 
 - **Skills.** The server serves the `web-data` and `build-with-spidra` skills over MCP (see Skills).
