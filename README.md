@@ -290,7 +290,7 @@ code --add-mcp '{"name":"spidra","type":"stdio","command":"npx","args":["-y","sp
 
 **Gemini CLI** and **Zed** take `command`, `args` and `env` under `mcpServers` (Gemini, in `~/.gemini/settings.json`) or `context_servers` (Zed).
 
-Using a staging or self-hosted Spidra API? See [Configuration](#configuration).
+Pointing the server at a different Spidra API address? See [Configuration](#configuration).
 
 ## Self-hosting
 
@@ -337,7 +337,7 @@ These apply to the local/self-hosted server (npx, manual install, or your own HT
 | Variable | Required | Description |
 |---|---|---|
 | `SPIDRA_API_KEY` | Yes | Your Spidra API key, starting with `spd_` |
-| `SPIDRA_API_URL` | No | Override the API base URL, for staging or self-hosted setups. It must be `https://`, or `http://` on localhost, so your key never travels in the clear; the server names the API host on stderr at startup |
+| `SPIDRA_API_URL` | No | Override the API base URL (for example a local test server). It must be `https://`, or `http://` on localhost, so your key never travels in the clear; the server names the API host on stderr at startup |
 | `HTTP_STREAMABLE_SERVER` | No | Set to `true` to serve HTTP at `http://localhost:3000/mcp` instead of stdio |
 | `PORT` / `HOST` | No | Bind address for the HTTP transport. Defaults are `3000` and `localhost` |
 | `SPIDRA_MCP_DOTENV` | No | Set to `1` to read a `.env` file on stdio. Off by default: clients start the server in your project folder, and a `.env` in a cloned repo could otherwise point `SPIDRA_API_URL` at someone else's server. Over HTTP, `.env` is read as before |
@@ -358,7 +358,7 @@ OAuth sign-in is only for the hosted endpoint, where Spidra's backend is the ide
 
 With OAuth on, every MCP request without credentials gets a `401` with the sign-in challenge, from the first one, which is when Cursor, VS Code, Claude and ChatGPT start sign-in. The discovery documents and sign-in pages stay open. Nothing about OAuth is kept in memory, so restarts and deploys don't sign anyone out, and a backend hiccup answers `503` (retry) rather than anything that makes a client drop the session.
 
-The HTTP server also limits requests per minute: `MCP_RATE_ANONYMOUS` (60 per IP without credentials), `MCP_RATE_AUTHENTICATED` (600 per caller) and `MCP_RATE_SIGN_IN` (30 per IP on the sign-in pages). claude.ai, the Claude apps and ChatGPT call from their own servers, so all their users share a few addresses; those addresses get `MCP_RATE_PLATFORM_ANONYMOUS` (3,000) and `MCP_RATE_PLATFORM_SIGN_IN` (600) instead. Anthropic's ranges are built in, and ChatGPT's are loaded from `https://openai.com/chatgpt-connectors.json` at startup and every 6 hours (`MCP_OPENAI_EGRESS_URL` points elsewhere, or `off`). A platform address is only recognised from Cloudflare's `CF-Connecting-IP` or the socket, never from `X-Forwarded-For`. On `SIGTERM` it stops taking new requests and lets calls in flight finish, for up to `MCP_DRAIN_MS` (50,000), so set PM2's `kill_timeout` above that.
+The HTTP server also limits requests per minute: `MCP_RATE_ANONYMOUS` (60 per IP without credentials), `MCP_RATE_AUTHENTICATED` (600 per caller) and `MCP_RATE_SIGN_IN` (30 per IP on the sign-in pages). claude.ai, the Claude apps and ChatGPT call from their own servers, so all their users share a few addresses; those addresses get `MCP_RATE_PLATFORM_ANONYMOUS` (3,000) and `MCP_RATE_PLATFORM_SIGN_IN` (600) instead. Anthropic's ranges are built in, and ChatGPT's are loaded from `https://openai.com/chatgpt-connectors.json` at startup and every 6 hours (`MCP_OPENAI_EGRESS_URL` points elsewhere, or `off`). A platform address is only recognised from Cloudflare's `CF-Connecting-IP` or the socket, never from `X-Forwarded-For`. On `SIGTERM` it stops taking new requests and lets calls in flight finish, for up to `MCP_DRAIN_MS` (50,000), so set your process manager's stop timeout (PM2's `kill_timeout`, for example) above that.
 
 ## How to choose a tool
 

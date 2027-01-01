@@ -16,7 +16,7 @@ import { StdioClientTransport as LegacyStdio } from "@modelcontextprotocol/sdk/c
 import { StreamableHTTPClientTransport as LegacyHttp } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// SPIDRA_MCP_ENTRY tests an installed copy instead, e.g. node_modules/spidra-mcp/dist/index.js in spidra-backend.
+// SPIDRA_MCP_ENTRY tests an installed copy instead, e.g. node_modules/spidra-mcp/dist/index.js in another project.
 const SERVER_ENTRY = process.env.SPIDRA_MCP_ENTRY || path.join(__dirname, "..", "dist", "index.js");
 const UPSTREAM_CLIENT_ID = "mcp-upstream-client";
 const UPSTREAM_SECRET = "upstream-secret-for-tests";

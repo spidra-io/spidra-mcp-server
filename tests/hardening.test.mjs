@@ -1,6 +1,5 @@
-// Second-review hardening (MCP_SECOND_REVIEW_2026-11.md): progress while waiting (M1), cancellation (M2), a graceful
-// shutdown that lets calls finish (M3), hints that make clients confirm big spends and the untrusted-content line
-// (M6), and rate limits on anonymous traffic (M7).
+// Hardening: progress while waiting, cancellation, a graceful shutdown that lets calls finish, hints that make
+// clients confirm big spends and the untrusted-content line, and rate limits on anonymous traffic.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";

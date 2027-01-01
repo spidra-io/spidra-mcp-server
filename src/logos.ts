@@ -1,6 +1,6 @@
 // Logos of well-known MCP clients, shown on the consent page only when the client is verified (its Client ID
 // Metadata Document is published on that vendor's own domain; see logoForClient in consent.ts). Generated from the
-// marks used on the mcp.spidra.io landing page (spidra-backend views/mcpLandingPage.ts) and the vendors' published
+// marks used on the mcp.spidra.io landing page and the vendors' published
 // icons. Data URIs, so the page's CSP can stay img-src data:.
 /* eslint-disable */
 export const CLIENT_LOGOS: Record<string, string> = {

@@ -22,7 +22,7 @@ import { appFromPlatform, appFromUserAgent } from "./clientApp.js";
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
 const MAX_ANONYMOUS_BODY_BYTES = 1024 * 1024;
 
-// Per-minute limits (MCP_SECOND_REVIEW M7). Anonymous /mcp traffic and the sign-in pages are per IP; calls with
+// Per-minute limits. Anonymous /mcp traffic and the sign-in pages are per IP; calls with
 // credentials are per caller. Tunable with the environment for load tests.
 const LIMITS = {
   anonymous: Number(process.env.MCP_RATE_ANONYMOUS || 60),
@@ -54,8 +54,8 @@ class RateLimiter {
 }
 
 /**
- * The caller's IP and which AI platform it belongs to, if any. Behind the hosted proxy chain (Cloudflare, nginx, the
- * backend's proxy) the socket is the proxy, so the edge's header is used; a spoofed header only picks a bucket.
+ * The caller's IP and which AI platform it belongs to, if any. Behind a proxy chain (for example
+ * Cloudflare, then a reverse proxy) the socket is the proxy, so the edge's header is used; a spoofed header only picks a bucket.
  * Only Cloudflare's cf-connecting-ip (which Cloudflare sets and a client can't override through it) or the socket
  * itself can mark a caller as a platform; a forged X-Forwarded-For can't. A forged cf-connecting-ip sent straight to
  * the origin only reaches the capped platform bucket.
@@ -212,8 +212,8 @@ export function startHttpServer({ port, host }: HttpServerOptions) {
   );
   const node = toNodeHandler(handler);
 
-  // A server bound to this machine only answers this machine (DNS rebinding protection). The hosted server binds
-  // localhost behind the backend's proxy, so it opts out with MCP_PUBLIC_URL / ALLOWED_HOSTS.
+  // A server bound to this machine only answers this machine (DNS rebinding protection). A server that binds
+  // localhost behind a reverse proxy opts out with MCP_PUBLIC_URL / ALLOWED_HOSTS.
   const loopbackBind = ["localhost", "127.0.0.1", "::1"].includes(host) && !process.env.MCP_PUBLIC_URL;
   const validateHost = loopbackBind ? localhostHostValidation() : undefined;
   const validateOrigin = loopbackBind ? localhostOriginValidation() : undefined;
@@ -242,7 +242,7 @@ export function startHttpServer({ port, host }: HttpServerOptions) {
 
   async function serveMcp(req: IncomingMessage, res: ServerResponse): Promise<void> {
     // Who's calling comes from the headers alone, so a request without credentials is answered before its body is
-    // read (MCP_SECOND_REVIEW M7).
+    // read.
     const caller = resolveCaller(req);
     const from = callerAddress(req, behindProxy);
     const identified = caller && !("reject" in caller) && caller.apiKey;
@@ -265,7 +265,7 @@ export function startHttpServer({ port, host }: HttpServerOptions) {
       req.resume();
       // Every MCP request without credentials gets a 401, from the first one (initialize, server/discover or
       // tools/list). Claude, ChatGPT, Cursor and VS Code start sign-in on a connect-time 401 with this header; Cursor
-      // never does when only tool calls get it (MCP_SECOND_REVIEW H2). Discovery and the OAuth routes stay open. No
+      // never does when only tool calls get it Discovery and the OAuth routes stay open. No
       // error code: none is sent when no credentials were (RFC 6750 section 3.1).
       return jsonRpcError(res, 401, -32001, "Sign in to Spidra to use this server.", { "WWW-Authenticate": oauth.challenge() });
     }
@@ -297,7 +297,7 @@ export function startHttpServer({ port, host }: HttpServerOptions) {
     if (res.statusCode >= 400) logger.info(`${req.method} /mcp -> ${res.statusCode} (${describeCaller(caller)})`);
   }
 
-  // Graceful shutdown (MCP_SECOND_REVIEW M3): on SIGTERM or SIGINT (pm2 reload), stop taking new work, let calls in
+  // Graceful shutdown: on SIGTERM or SIGINT (a process manager's reload), stop taking new work, let calls in
   // flight finish (none waits longer than about 45 s), then exit. /health answers 503 meanwhile.
   let inFlight = 0;
   let draining = false;

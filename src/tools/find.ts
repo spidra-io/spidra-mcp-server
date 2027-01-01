@@ -2,7 +2,7 @@ import { z } from "zod";
 import { cookiesParam, getClient, MAX_WAIT_MS, reply, run, type Server } from "../shared.js";
 import { mapOutput, searchOutput } from "../outputs.js";
 
-// The values the API accepts (spidra-backend services/search/queryOperators.ts and locale.ts).
+// The values the API accepts.
 const SEARCH_FILETYPES = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "rtf", "odt", "ods", "odp", "epub"] as const;
 const SEARCH_LANGUAGES = [
   "ar", "bg", "ca", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "he", "hr", "hu", "id", "is", "it", "ja",

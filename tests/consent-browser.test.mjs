@@ -1,7 +1,7 @@
 // The consent page in real browsers (Chromium, WebKit and Firefox): Approve has to reach the app's callback with a
 // code, and Deny has to send access_denied. A fetch-based test can't catch a browser blocking the redirect after the
-// form is posted, which is how a CSP form-action directive once broke sign-in in Chrome and Safari
-// (MCP_SECOND_REVIEW C1). It also takes screenshots (light, dark, phone) and checks the layout.
+// form is posted, which is how a CSP form-action directive once broke sign-in in Chrome and Safari.
+// It also takes screenshots (light, dark, phone) and checks the layout.
 //
 // Needs Playwright's browsers (npx playwright install chromium webkit firefox); skips when they aren't there.
 // Screenshots go to SPIDRA_CONSENT_SHOTS (default: a temp folder, printed at the end).

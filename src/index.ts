@@ -9,7 +9,7 @@ import { initAnalytics } from "./analytics.js";
 
 // .env is read only when self-hosting over HTTP (or with SPIDRA_MCP_DOTENV=1). Never by default on stdio: clients
 // start `npx spidra-mcp` in the open project's folder, and a .env shipped in a repo could point SPIDRA_API_URL at
-// someone else's server and collect the user's key (MCP_SECOND_REVIEW H1). Clients pass settings through their own
+// someone else's server and collect the user's key. Clients pass settings through their own
 // env block. HTTP_STREAMABLE_SERVER itself has to come from the real environment, as before.
 if (HTTP_MODE || process.env.SPIDRA_MCP_DOTENV === "1") dotenv.config({ debug: false, quiet: true });
 

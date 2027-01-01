@@ -1,5 +1,5 @@
-// stdio uses stdout for JSON-RPC framing, so this logger is silent there. Over HTTP it writes to stderr, which PM2
-// keeps in the error log, and stdout stays free for the request log.
+// stdio uses stdout for JSON-RPC framing, so this logger is silent there. Over HTTP it writes to stderr, so
+// stdout stays free for the request log.
 
 export const HTTP_MODE = process.env.HTTP_STREAMABLE_SERVER === "true";
 

@@ -1,4 +1,4 @@
-// The OAuth consent and error pages. The design is the approved mock (internal-research-code consent_mock): a deep
+// The OAuth consent and error pages. The design: a deep
 // blue band where the app and Spidra connect, then the details card, the permissions and the two buttons, in light
 // and dark mode. Everything is inline (styles, the Spidra logo, the app logo as a data URI), so the page's CSP stays
 // strict: no scripts, images only from data:, styles and fonts only from Google Fonts.

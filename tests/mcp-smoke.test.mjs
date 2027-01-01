@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// SPIDRA_MCP_ENTRY tests an installed copy instead, e.g. node_modules/spidra-mcp/dist/index.js in spidra-backend.
+// SPIDRA_MCP_ENTRY tests an installed copy instead, e.g. node_modules/spidra-mcp/dist/index.js in another project.
 const SERVER_ENTRY = process.env.SPIDRA_MCP_ENTRY || path.join(__dirname, "..", "dist", "index.js");
 
 // ---------------------------------------------------------------------------

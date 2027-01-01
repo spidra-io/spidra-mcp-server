@@ -561,7 +561,7 @@ export class OAuthProvider {
   constructor(readonly cfg: OAuthConfig) {
     // MCP_OAUTH_SIGNING_KEYS (comma-separated, newest first) allows a rotation without signing everyone out;
     // MCP_OAUTH_SIGNING_KEY is one key. Without either, the key is derived from the backend client secret, so
-    // rotating that secret signs everyone out (MCP_SECOND_REVIEW L10).
+    // rotating that secret signs everyone out.
     const keys = (process.env.MCP_OAUTH_SIGNING_KEYS || process.env.MCP_OAUTH_SIGNING_KEY || "").split(",").map(k => k.trim()).filter(Boolean);
     if (!keys.length && cfg.baseUrl.startsWith("https://")) {
       logger.warn("MCP_OAUTH_SIGNING_KEY isn't set, so OAuth blobs are sealed with a key derived from MCP_OAUTH_CLIENT_SECRET. Set a separate signing key.");
@@ -619,7 +619,7 @@ export class OAuthProvider {
    * No call to the backend: the sealed token holds the backend's access token, which is what the API accepts as the
    * credential (the backend's /oauth/introspect hands back that same token), and it expires with ours. The backend's
    * token is a stateless JWT with no revocation, so introspecting it on every request would add nothing but a shared
-   * rate limit and an outage that signs people out (MCP_SECOND_REVIEW H3). If the backend ever starts revoking
+   * rate limit and an outage that signs people out. If the backend ever starts revoking
    * tokens, the API answers 401 on use.
    */
   verifyAccessToken(token: string): VerifiedToken | undefined {

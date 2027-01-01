@@ -55,8 +55,7 @@ export interface ToolContext {
 
 /**
  * The longest any one call waits for a job, in ms. Codex, Cline and the MCP SDK client give up on a tool call at
- * 60 s, and a client that gives up while the job runs leads to a second run and a second charge
- * (MCP_SECOND_REVIEW M1). Past this, tools return the job's id for spidra_get_job.
+ * 60 s, and a client that gives up while the job runs leads to a second run and a second charge. Past this, tools return the job's id for spidra_get_job.
  */
 export const MAX_WAIT_MS = 45_000;
 
@@ -305,7 +304,7 @@ export async function run<T>(fn: () => Promise<T>): Promise<T> {
 // Shared parameter schemas
 // ---------------------------------------------------------------------------
 
-// Browser actions, matching the API's definition (spidra-backend services/actions/normalize.ts). The API checks
+// Browser actions, matching the API's definition. The API checks
 // everything again and answers 422 naming the action, so these limits only help the model get it right first time.
 const STEP_TYPES = [
   "click",
